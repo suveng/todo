@@ -10,7 +10,11 @@
 #include "todo.h"
 
 #include <gtk/gtk.h>
+#include <glib-unix.h>
 #include <string.h>
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <unistd.h>
 
 /* ---------- 列表项对象 ---------- */
 
@@ -340,12 +344,63 @@ void ui_run(void) {
 }
 
 /* todo-gui 的入口：GUI 单独一个二进制，CLI 不链接 GTK */
+/* ---------- 单实例（不用 D-Bus：strict snap 里占不了 well-known name） ---------- */
+
+static char *inst_sock;
+static int   listener = -1;
+
+static gboolean on_second_instance(gint fd, GIOCondition cond, gpointer data) {
+  (void)cond; (void)data;
+  int cl = accept(fd, NULL, NULL);
+  if (cl >= 0) {
+    char b[16];
+    if (read(cl, b, sizeof(b)) < 0) { /* 忽略 */ }
+    close(cl);
+  }
+  if (win) {
+    gtk_widget_set_visible(GTK_WIDGET(win), TRUE);
+    gtk_window_present(GTK_WINDOW(win));
+  }
+  return G_SOURCE_CONTINUE;
+}
+
+/* TRUE = 本进程是主实例（负责开窗口 + 托盘）；FALSE = 已有实例，已请求它显示后应退出 */
+static gboolean instance_acquire(void) {
+  char *dir = g_path_get_dirname(tasks_path());
+  inst_sock = g_build_filename(dir, "ui.sock", NULL);
+  g_free(dir);
+
+  struct sockaddr_un sa = { .sun_family = AF_UNIX };
+  g_strlcpy(sa.sun_path, inst_sock, sizeof(sa.sun_path));
+
+  int fd = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+  if (fd >= 0) {
+    if (connect(fd, (struct sockaddr *)&sa, sizeof(sa)) == 0) {
+      if (write(fd, "show\n", 5) < 0) { /* 忽略 */ }
+      close(fd);
+      return FALSE;
+    }
+    close(fd);
+  }
+  unlink(inst_sock);
+  listener = socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
+  if (listener < 0 ||
+      bind(listener, (struct sockaddr *)&sa, sizeof(sa)) != 0 ||
+      listen(listener, 4) != 0) {
+    /* 极端情况下宁可多开一个窗口，也别让应用起不来 */
+    return TRUE;
+  }
+  g_unix_fd_add(listener, G_IO_IN, on_second_instance, NULL);
+  return TRUE;
+}
+
 int main(int argc, char **argv) {
   (void)argc; (void)argv;
   /* Wayland 的 xdg_toplevel app_id 取自 prgname（没有 GtkApplication 时），
    * 必须等于 desktop 文件名，否则坞里显示 "GTK Application" + 通用图标 */
   g_set_prgname("io.github.suveng.todo");
   gtk_window_set_default_icon_name("io.github.suveng.todo");
+  if (!instance_acquire()) return 0;   /* 已有实例：让它把窗口叫到前面，然后退出 */
   t_start = g_get_monotonic_time();
   ui_run();
   return 0;

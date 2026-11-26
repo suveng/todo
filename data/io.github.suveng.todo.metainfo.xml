@@ -19,6 +19,12 @@
   <categories><category>Utility</category></categories>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.1.1" date="2026-11-26">
+      <description>
+        <p>单实例：重复启动只保留一个进程/一个顶栏图标，第二次启动会把已有窗口叫到前面。</p>
+        <p>snap 版内置 fcitx5 输入法模块，中文输入开箱可用。</p>
+      </description>
+    </release>
     <release version="0.1.0" date="2026-11-26">
       <description><p>首个版本。</p></description>
     </release>

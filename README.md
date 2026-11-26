@@ -57,6 +57,12 @@ pi mcp list                     # todo: connected, 5 tools
 
 工具：`todo_remind`（会话开始先调）、`todo_list`、`todo_add`、`todo_complete`、`todo_remove`。
 
+## 单实例
+
+重复启动 `todo-gui` 不会开出第二个窗口/第二个顶栏图标：第二个进程发现
+`<数据目录>/ui.sock` 已被占用，就发一句 `show` 给主实例再退出（不用 D-Bus ——
+strict snap 里占不了 well-known name）。所以点应用图标永远是把已有窗口叫到前面。
+
 ## 数据
 
 | 内容 | 路径 |

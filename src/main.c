@@ -31,7 +31,7 @@ static void exec_gui(void) {
   exit(1);
 }
 
-#define VERSION "0.1.0"
+#define VERSION "0.1.1"
 
 static void json_escape(GString *o, const char *s) {
   for (const char *p = s; *p; p++) {
