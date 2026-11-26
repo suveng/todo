@@ -13,6 +13,24 @@ AI agent（MCP）共用同一份 TSV 数据。
 渲染     2000 条首帧       111 ms（GtkListView 虚拟化；GtkListBox 要 273 ms）
 ```
 
+## 安装
+
+```bash
+sudo snap install utodo            # Snap Store / App Center（strict 沙箱）
+# 或从源码： meson setup build --prefix=/usr && ninja -C build && sudo meson install -C build
+```
+
+snap 版命令是 `utodo.todo`（snap 名 `utodo`，商店里 `todo` 已被别人占用），
+本机装了 `/usr/local/bin/todo` 包装脚本，日常仍敲 `todo`。数据位置随安装方式不同：
+
+| 安装方式 | 数据 |
+|---|---|
+| snap（`utodo`） | `~/snap/utodo/common/tasks.tsv` |
+| 源码 / deb | `~/.local/share/todo/tasks.tsv` |
+
+snap 里中文输入靠 stage 进来的 `fcitx5-frontend-gtk4` + 给 `todo-gui` 加的
+`GTK_PATH`（gnome 扩展默认只指到 gnome-platform，看不到 snap 自己 stage 的输入法模块）。
+
 ## 用法
 
 ```bash

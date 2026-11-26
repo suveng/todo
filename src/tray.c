@@ -316,7 +316,16 @@ static GVariant *on_sni_prop(GDBusConnection *c, const char *s, const char *p,
   if (g_strcmp0(prop, "Id") == 0) return g_variant_new_string("todo");
   if (g_strcmp0(prop, "Title") == 0) return g_variant_new_string("待办");
   if (g_strcmp0(prop, "Status") == 0) return g_variant_new_string("Active");
-  if (g_strcmp0(prop, "IconName") == 0) return g_variant_new_string("io.github.suveng.todo");
+  if (g_strcmp0(prop, "IconName") == 0) {
+    /* snap 里图标不在宿主主题中，直接给绝对路径（扩展对 name[0]=='/' 走文件加载） */
+    const char *inst = g_getenv("SNAP_INSTANCE_NAME");
+    if (inst && *inst) {
+      static char *path;
+      if (!path) path = g_strdup_printf("/snap/%s/current/meta/gui/icon.svg", inst);
+      return g_variant_new_string(path);
+    }
+    return g_variant_new_string("io.github.suveng.todo");
+  }
   if (g_strcmp0(prop, "IconPixmap") == 0) return build_pixmaps();
   if (g_strcmp0(prop, "Menu") == 0) return g_variant_new_object_path(MENU_PATH);
   if (g_strcmp0(prop, "ItemIsMenu") == 0) return g_variant_new_boolean(TRUE);

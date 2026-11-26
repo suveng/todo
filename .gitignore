@@ -1,3 +1,7 @@
 build/
 builddbg/
 *.snap
+parts/
+prime/
+stage/
+*.snap

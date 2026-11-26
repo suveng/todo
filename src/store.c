@@ -17,10 +17,18 @@
 const char *tasks_path(void) {
   static char *p;
   if (!p) {
-    char *dir = g_build_filename(g_get_user_data_dir(), "todo", NULL);
-    g_mkdir_with_parents(dir, 0700);
-    p = g_build_filename(dir, "tasks.tsv", NULL);
-    g_free(dir);
+    /* snap 的 home 接口不给点目录（~/.local 被禁），所以 snap 版放 snap 自己的数据目录；
+     * 三种入口（CLI/GUI/MCP）都在同一个 snap 里，路径一致。 */
+    const char *snap_common = g_getenv("SNAP_USER_COMMON");
+    if (snap_common && *snap_common) {
+      g_mkdir_with_parents(snap_common, 0700);
+      p = g_build_filename(snap_common, "tasks.tsv", NULL);
+    } else {
+      char *dir = g_build_filename(g_get_user_data_dir(), "todo", NULL);
+      g_mkdir_with_parents(dir, 0700);
+      p = g_build_filename(dir, "tasks.tsv", NULL);
+      g_free(dir);
+    }
   }
   return p;
 }

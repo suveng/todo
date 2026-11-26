@@ -1,0 +1,43 @@
+name: utodo
+adopt-info: todo
+base: core26
+summary: 极简待办（GTK4 界面 + 命令行 + MCP）
+description: |
+  **Todo** 是一个 Ubuntu 原生的极简待办工具，三边共用一份数据：
+
+  - **GTK4 界面**：一行添加，`2026-11-28` / `+3d` / `今天` 都认；过期红色、今天橙色；
+    列表虚拟化，2000 条也流畅
+  - **命令行**：`todo add "…" --due +3d`、`todo list --json`、`todo remind`、`todo bench`
+  - **MCP 服务器**（内置，原生 C 实现）：`todo mcp`，给 AI agent 读写同一份待办，
+    `pi mcp add todo -- todo mcp` 即可接入
+  - **顶栏指示器**：显示「过期/今天/共 N 项」，左键唤出窗口
+
+  性能（本机实测）：`todo list` 启动 0.8 ms；2000 条排序 0.05 ms；GUI 首帧 51 ms。
+grade: stable
+confinement: strict
+license: GPL-3.0-or-later
+website: https://github.com/suveng/todo
+contact: https://github.com/suveng/todo/issues
+
+apps:
+  todo:
+    command: usr/bin/todo
+    extensions: [gnome]          # 让 `todo`（无参数时）exec todo-gui 也能拿到 GTK 运行环境
+  todo-gui:
+    command: usr/bin/todo-gui
+    extensions: [gnome]
+    environment:
+      # 让 GTK 找到我们 stage 进来的 fcitx5 输入法模块（gnome 扩展默认只指到 gnome-platform）
+      GTK_PATH: $SNAP/usr/lib/x86_64-linux-gnu/gtk-4.0:$SNAP/gnome-platform/usr/lib/x86_64-linux-gnu/gtk-4.0
+    desktop: usr/share/applications/io.github.suveng.todo.desktop
+    plugs: [desktop, wayland, x11]
+
+parts:
+  todo:
+    plugin: meson
+    source: .
+    parse-info: [usr/share/metainfo/io.github.suveng.todo.metainfo.xml]
+    meson-parameters: [--prefix=/usr]
+    build-packages: [libgtk-4-dev, ninja-build]
+    # 中文输入：把 fcitx5 的 GTK4 输入法模块打进 snap，否则中文只能在 CLI 里打
+    stage-packages: [fcitx5-frontend-gtk4]
