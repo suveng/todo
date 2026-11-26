@@ -44,6 +44,9 @@ static void todo_row_init(TodoRow *r) { (void)r; }
 
 /* ---------- 状态 ---------- */
 
+void todo_tray_init(GtkWindow *win);
+void todo_tray_update(int open, int overdue, int today);
+
 static GtkWidget *win, *view, *entry_title, *entry_due, *status, *filter;
 static GListStore *store;
 static GFileMonitor *monitor;
@@ -197,6 +200,11 @@ static void ui_reload(void) {
   char *s = g_strdup_printf("%d 项未完成 · %d 项过期 · 当前显示 %d 项", open, overdue, shown);
   gtk_label_set_text(GTK_LABEL(status), s);
   g_free(s);
+
+  int today = 0;
+  for (int i = 0; i < t.n; i++)
+    if (!t.v[i].done && t.v[i].days == 0) today++;
+  todo_tray_update(open, overdue, today);
   gtk_editable_set_text(GTK_EDITABLE(entry_title), keep);
   g_free(keep);
   tasks_free(&t);
@@ -257,7 +265,10 @@ void ui_run(void) {
 
   win = gtk_window_new();
   gtk_window_set_title(GTK_WINDOW(win), "待办");
+  gtk_window_set_icon_name(GTK_WINDOW(win), "io.github.suveng.todo");
   gtk_window_set_default_size(GTK_WINDOW(win), 720, 520);
+  /* 关窗口只是隐藏：托盘图标还在，菜单「打开待办」能再唤出来 */
+  gtk_window_set_hide_on_close(GTK_WINDOW(win), TRUE);
 
   GtkWidget *hb = gtk_header_bar_new();
   gtk_window_set_titlebar(GTK_WINDOW(win), hb);
@@ -315,6 +326,7 @@ void ui_run(void) {
   g_object_unref(f);
 
   ui_reload();
+  todo_tray_init(GTK_WINDOW(win));
   gtk_window_present(GTK_WINDOW(win));
   gtk_widget_grab_focus(entry_title);
 
@@ -330,6 +342,10 @@ void ui_run(void) {
 /* todo-gui 的入口：GUI 单独一个二进制，CLI 不链接 GTK */
 int main(int argc, char **argv) {
   (void)argc; (void)argv;
+  /* Wayland 的 xdg_toplevel app_id 取自 prgname（没有 GtkApplication 时），
+   * 必须等于 desktop 文件名，否则坞里显示 "GTK Application" + 通用图标 */
+  g_set_prgname("io.github.suveng.todo");
+  gtk_window_set_default_icon_name("io.github.suveng.todo");
   t_start = g_get_monotonic_time();
   ui_run();
   return 0;

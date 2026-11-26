@@ -18,7 +18,8 @@ executable('todo', files('src/main.c', 'src/store.c', 'src/mcp.c'),
   dependencies: [glib, math], install: true, c_args: c_args, link_args: link_args)
 
 # GUI：独立二进制，只有它链接 GTK4
-executable('todo-gui', files('src/ui.c', 'src/store.c'),
-  dependencies: [gtk, glib, math], install: true, c_args: c_args, link_args: link_args)
+cairo = dependency('cairo')
+executable('todo-gui', files('src/ui.c', 'src/store.c', 'src/tray.c'),
+  dependencies: [gtk, glib, cairo, math], install: true, c_args: c_args, link_args: link_args)
 
 subdir('data')
