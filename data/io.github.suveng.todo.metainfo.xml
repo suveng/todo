@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.suveng.todo</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Todo</name>
+  <summary>极简待办清单（GTK4 界面 + 命令行 + MCP）</summary>
+  <description>
+    <p>Todo 是一个 Ubuntu 原生的极简待办工具：GTK4 界面、命令行与 MCP 服务器共用同一份 TSV 数据。</p>
+    <ul>
+      <li>一行添加待办，日期支持 2026-11-28 / +3d / 今天 / 明天</li>
+      <li>过期高亮、今天高亮，按到期日排序，完成项沉底</li>
+      <li>命令行 --json 输出，方便脚本与 AI agent 读写</li>
+      <li>外部改动文件时界面自动刷新（GFileMonitor）</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.suveng.todo.desktop</launchable>
+  <provides><binary>todo</binary></provides>
+  <categories><category>Utility</category></categories>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.1.0" date="2026-11-26">
+      <description><p>首个版本。</p></description>
+    </release>
+  </releases>
+  <developer id="io.github.suveng"><name>suveng</name></developer>
+  <url type="homepage">https://github.com/suveng/todo</url>
+</component>

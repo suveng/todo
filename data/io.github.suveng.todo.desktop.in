@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Todo
+Name[zh_CN]=待办
+GenericName=Task List
+GenericName[zh_CN]=待办清单
+Comment=极简待办：命令行、MCP 与 GTK4 界面共用一份数据
+Exec=@bindir@/todo
+Icon=io.github.suveng.todo
+Terminal=false
+Categories=Utility;
+Keywords=todo;task;待办;清单;
